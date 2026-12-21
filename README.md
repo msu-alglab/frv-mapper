@@ -21,7 +21,9 @@ ctest --test-dir build --output-on-failure
 FASTA records may wrap across lines. The BED output has four tab-separated columns:
 
 ```text
-reference_record  start  end  frv_id
+reference_record  start  end  fr_id:variant_id
 ```
 
 Coordinates are zero-based and end-exclusive. Matches are emitted in scan order, so their end coordinates are nondecreasing within each reference record. The reference name is the first whitespace-delimited token in the FASTA header. Both orientations are searched; palindromic FRVs are inserted only once.
+
+The fourth column converts FindFRs FASTA identifiers such as `FR12_var3` to `12:3`, matching the identifier format previously used in FindFRs BED output and expected by bed2graph.

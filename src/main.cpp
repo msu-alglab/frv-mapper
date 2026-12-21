@@ -8,6 +8,7 @@
 #include <limits>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -44,6 +45,37 @@ std::string reverseComplement(const std::string& sequence) {
     return result;
 }
 
+std::string bedIdentifier(std::string_view fastaName) {
+    constexpr std::string_view prefix = "FR";
+    constexpr std::string_view separator = "_var";
+    if (fastaName.substr(0, prefix.size()) != prefix) {
+        throw std::runtime_error("Unexpected FRV FASTA identifier: " +
+                                 std::string(fastaName));
+    }
+
+    fastaName.remove_prefix(prefix.size());
+    const size_t separatorPosition = fastaName.find(separator);
+    if (separatorPosition == std::string_view::npos || separatorPosition == 0 ||
+        separatorPosition + separator.size() == fastaName.size()) {
+        throw std::runtime_error("Unexpected FRV FASTA identifier: " +
+                                 std::string(fastaName));
+    }
+
+    const std::string_view frId = fastaName.substr(0, separatorPosition);
+    const std::string_view variantId =
+        fastaName.substr(separatorPosition + separator.size());
+    const auto isDigits = [](std::string_view value) {
+        return std::all_of(value.begin(), value.end(), [](unsigned char ch) {
+            return std::isdigit(ch) != 0;
+        });
+    };
+    if (!isDigits(frId) || !isDigits(variantId)) {
+        throw std::runtime_error("Unexpected FRV FASTA identifier: FR" +
+                                 std::string(fastaName));
+    }
+    return std::string(frId) + ":" + std::string(variantId);
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
@@ -65,7 +97,7 @@ int main(int argc, char* argv[]) {
                 throw std::length_error("Too many FRV records for 32-bit pattern IDs");
             }
             const uint32_t patternId = static_cast<uint32_t>(patternNames.size());
-            patternNames.push_back(pattern.name);
+            patternNames.push_back(bedIdentifier(pattern.name));
             automaton.addPattern(pattern.sequence, patternId, false);
             const std::string reverse = reverseComplement(pattern.sequence);
             if (reverse != pattern.sequence) {
