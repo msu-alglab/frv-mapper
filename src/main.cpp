@@ -101,8 +101,13 @@ int main(int argc, char* argv[]) {
         if (recordCount == 0) {
             throw std::runtime_error("Reference FASTA contains no nonempty sequences");
         }
+        output.flush();
         if (!output) {
             throw std::runtime_error("Error while writing BED output");
+        }
+        output.close();
+        if (output.fail()) {
+            throw std::runtime_error("Error while closing BED output");
         }
         std::cerr << "Mapped " << patternNames.size() << " FRVs across " << recordCount
                   << " reference records\n";

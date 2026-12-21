@@ -1,7 +1,7 @@
 #include "frv_mapper/aho_corasick.hpp"
 
 #include <algorithm>
-#include <cassert>
+#include <iostream>
 #include <tuple>
 #include <vector>
 
@@ -33,11 +33,20 @@ int main() {
         {0, 4, 7, false}, {1, 5, 7, false}
     };
     std::sort(overlapping.begin(), overlapping.end());
-    assert(search(automaton, "AACGACG") == overlapping);
+    if (search(automaton, "AACGACG") != overlapping) {
+        std::cerr << "Overlapping forward matches differ from expected results\n";
+        return 1;
+    }
 
     std::vector<Observed> reverseMatch{{0, 3, 6, true}, {1, 3, 5, false}};
     std::sort(reverseMatch.begin(), reverseMatch.end());
-    assert(search(automaton, "TTTCGT") == reverseMatch);
-    assert(search(automaton, "AC?G").empty());
+    if (search(automaton, "TTTCGT") != reverseMatch) {
+        std::cerr << "Reverse-orientation matches differ from expected results\n";
+        return 1;
+    }
+    if (!search(automaton, "AC?G").empty()) {
+        std::cerr << "Match unexpectedly crossed an unsupported reference character\n";
+        return 1;
+    }
     return 0;
 }
